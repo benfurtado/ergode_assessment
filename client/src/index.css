@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  accent-color: #2383e2;
+  scrollbar-color: #5a5a5a #191919;
+}
+
+::selection {
+  background-color: rgb(35 131 226 / 0.35);
+  color: #ffffff;
+}
+
+textarea {
+  resize: vertical;
+  field-sizing: content;
+}
+
+input:not([type="range"]):user-invalid,
+textarea:user-invalid {
+  border-color: #f27474;
+}
+
+/* Native <dialog> top-layer animations & scroll containment */
+dialog.app-dialog {
+  margin: auto;
+  padding: 0;
+  color: #e6e6e6;
+  background: transparent;
+  border: none;
+  max-width: min(92vw, 64rem);
+  max-height: 90vh;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.app-dialog {
+    transform: scale(0.96);
+  }
+}
+
+dialog.app-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.app-dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.app-dialog[open] {
+    transform: scale(1);
+  }
+
+  @starting-style {
+    dialog.app-dialog[open] {
+      transform: scale(0.96);
+    }
+  }
+}
+
+dialog.app-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.app-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(0 0 0 / 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.app-dialog[open]::backdrop {
+  background-color: rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(3px);
+}
+
+@starting-style {
+  dialog.app-dialog[open]::backdrop {
+    background-color: rgb(0 0 0 / 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.app-dialog,
+  dialog.app-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
