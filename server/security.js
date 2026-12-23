@@ -61,7 +61,7 @@ export function clearSessionCookie(res) {
   });
 }
 
-export function requireAuth(req, _res, next) {
+export function requireAuth(req, res, next) {
   const token = req.cookies?.[config.sessionCookieName];
   if (!token) return next(new AppError(401, 'Authentication required'));
 
@@ -75,9 +75,18 @@ export function requireAuth(req, _res, next) {
     )
     .get(token);
 
-  if (!row || new Date(row.expires_at).getTime() < Date.now()) {
+  const now = Date.now();
+  const expiresMs = row ? new Date(row.expires_at).getTime() : 0;
+  if (!row || expiresMs < now) {
     deleteSession(token);
     return next(new AppError(401, 'Session expired. Please sign in again.'));
+  }
+
+  // Sliding session renewal: extend TTL and refresh HttpOnly cookie when >20% elapsed
+  if (expiresMs - now < config.sessionTtlMs * 0.8) {
+    const renewedAt = new Date(now + config.sessionTtlMs).toISOString();
+    db.prepare('UPDATE sessions SET expires_at = ? WHERE token = ?').run(renewedAt, token);
+    setSessionCookie(res, token);
   }
 
   req.user = { id: row.id, name: row.name, email: row.email, role: row.role };
