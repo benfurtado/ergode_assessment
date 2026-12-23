@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, BarChart3, ChevronRight, LifeBuoy, LogOut, Plus, Ticket, X } from 'lucide-react';
 import { api } from './lib/api.js';
+import { LandingView } from './components/LandingView.jsx';
 import { AuthView } from './components/AuthView.jsx';
 import { DashboardView } from './components/DashboardView.jsx';
 import { TicketList } from './components/TicketList.jsx';
@@ -13,6 +14,7 @@ const INITIAL_FILTERS = { q: '', status: '', priority: '', category: '', assigne
 export default function App() {
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
 
   const [tab, setTab] = useState('tickets');
   const [ticketStack, setTicketStack] = useState([]);
@@ -105,7 +107,11 @@ export default function App() {
   }
 
   if (!user) {
-    return <AuthView onAuth={(u) => setUser(u)} />;
+    return showAuth ? (
+      <AuthView onAuth={(u) => setUser(u)} onBack={() => setShowAuth(false)} />
+    ) : (
+      <LandingView onSignIn={() => setShowAuth(true)} />
+    );
   }
 
   const isAgent = user.role === 'agent';

@@ -3,7 +3,7 @@ import { LifeBuoy, ShieldCheck, UserCheck } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { Alert, Button, Card } from './ui.jsx';
 
-export function AuthView({ onAuth }) {
+export function AuthView({ onAuth, onBack }) {
   const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -39,6 +39,15 @@ export function AuthView({ onAuth }) {
     <div className="flex min-h-screen items-center justify-center bg-[#191919] p-4 text-[#e6e6e6]">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="mb-4 text-xs text-[#9b9b9b] hover:text-white"
+            >
+              ← Back to Home
+            </button>
+          )}
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#2383e2] text-white">
             <LifeBuoy className="h-6 w-6" />
           </div>

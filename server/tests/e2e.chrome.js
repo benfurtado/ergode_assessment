@@ -21,8 +21,9 @@ page.on('console', (msg) => {
 page.on('pageerror', (err) => pageErrors.push(err.message));
 
 try {
-  // 1. Invalid login shows error alert
+  // 1. Open Landing Page -> click Sign In -> invalid login shows error alert
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+  await page.click('button:has-text("Sign In to Your Account")');
   await page.fill('#email', 'customer@example.com');
   await page.fill('#password', 'WrongPassword1');
   await page.click('button[type="submit"]');
@@ -112,7 +113,7 @@ try {
   const draftVal = await page.locator('textarea').inputValue();
   assert.ok(draftVal.length > 20);
   await page.click('button:has-text("Send Reply")');
-  await page.locator('text=Thank you for reaching out').waitFor();
+  await page.locator(`text=${draftVal.slice(0, 25)}`).first().waitFor();
 
   await page.click('label:has-text("Internal Agent Note")');
   await page.fill('textarea', 'Internal check: verified duplicate payment');
@@ -126,7 +127,7 @@ try {
   await page.click('button:has-text("Customer Demo")');
   await page.click('button[type="submit"]');
   await page.locator(`text=${UNIQUE_SUBJECT}`).first().click();
-  await page.locator('text=Thank you for reaching out').waitFor();
+  await page.locator(`text=${draftVal.slice(0, 25)}`).first().waitFor();
   assert.equal(await page.locator('text=Internal check: verified duplicate payment').count(), 0);
   console.log('PASS 9: Customer sees public reply & In Progress status, NOT internal note');
 

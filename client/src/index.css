@@ -6,6 +6,19 @@
   scrollbar-color: #5a5a5a #191919;
 }
 
+body {
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 ::selection {
   background-color: rgb(35 131 226 / 0.35);
   color: #ffffff;
@@ -98,5 +111,58 @@ dialog.app-dialog[open]::backdrop {
   dialog.app-dialog,
   dialog.app-dialog::backdrop {
     transition-duration: 0.1s;
+  }
+}
+
+/* Native CSS Scroll-Driven Progress Bar & Reveal (compositor-only, progressive enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes scroll-progress-grow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .scroll-progress-bar {
+      transform-origin: 0 50%;
+      animation: scroll-progress-grow auto linear;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes scroll-reveal {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .scroll-reveal {
+      animation: scroll-reveal auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+  }
+
+  @keyframes guide-drag {
+    0%, 100% { transform: translate(0, 0); opacity: 0.95; }
+    50% { transform: translate(42px, -6px); opacity: 0.65; }
+  }
+
+  @keyframes guide-nudge {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-5px, -4px); }
+  }
+
+  .guide-cursor-drag {
+    animation: guide-drag 2.2s ease-in-out infinite;
+  }
+
+  .guide-cursor-nudge {
+    animation: guide-nudge 1.6s ease-in-out infinite;
   }
 }
