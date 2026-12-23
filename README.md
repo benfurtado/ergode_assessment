@@ -63,6 +63,19 @@ An end-to-end, AI-powered customer support ticketing platform with role-based ac
 
 *(All accounts and tickets use synthetic sample data only.)*
 
+## Customer Demo vs. Support Agent Demo
+
+| Capability | Customer Demo (`customer@example.com`) | Support Agent Demo (`agent@example.com`) | Implementation |
+| :--- | :--- | :--- | :--- |
+| **Ticket Visibility** | Sees **only their own tickets** (`403` on others) | Sees **all tickets** across all customers | SQL `WHERE customer_id = ?` in `GET /api/tickets` & `GET /api/tickets/:id` |
+| **Create Tickets & AI Triage** | Yes — with editable AI Category/Priority suggestion | Yes — including `+ Create` inside board columns | `POST /api/tickets`, `POST /api/ai/classify` (Groq / fallback) |
+| **Board & Table Views** | **By Priority**, **Status Board**, **Table View** (read-only) | **By Priority**, **Status Board**, **By Assignee**, **Table View** + **Pointer Events Drag & Drop** + quick assignee avatar pills | `TicketList.jsx`, `PATCH /api/tickets/:id` (`requireRole('agent')`) |
+| **Manage Status / Priority / Assignee** | Blocked (`403 Forbidden`) | Full control (via drag-and-drop or modal Properties panel); every change logged in `ticket_history` | `PATCH /api/tickets/:id` (`requireRole('agent')`) |
+| **Nested Sub-tasks** | View & add sub-tasks on own tickets; navigate with modal breadcrumbs & `Back` | View, add, & manage sub-tasks on any ticket | `tickets.parent_id`, native `<dialog>` `ModalDialog` |
+| **Replies vs. Internal Notes** | Can post & view **customer-visible replies only** (internal notes stripped in SQL) | Can post both **Customer-Visible Replies** and **Internal Agent Notes** (amber lock badge) | `comments.is_internal`, server-side SQL filter `AND is_internal = 0` |
+| **AI Summarize & Suggest Reply** | Blocked (`403 Forbidden`) | One-click **AI Summarize** and editable **AI Suggest Reply** | `POST /api/ai/tickets/:id/summarize`, `suggest-reply` (`requireRole('agent')`) |
+| **Dashboard & Notifications** | Hidden in UI & blocked (`403 Forbidden`) | **Dashboard** (counts by Status, Priority, Assignee) + **Resend / Outbox Notification Log** | `GET /api/dashboard`, `GET /api/notifications` (`requireRole('agent')`) |
+
 ## Architecture Overview
 
 - `server/db.js` — SQLite connection and schema initialization (`users`, `sessions`, `tickets`, `comments`, `ticket_history`, `notifications`).
