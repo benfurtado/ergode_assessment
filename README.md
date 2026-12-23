@@ -25,8 +25,9 @@ An end-to-end, AI-powered customer support ticketing platform with role-based ac
    ```bash
    cp .env.example .env
    ```
-   - `GEMINI_API_KEY` or `OPENAI_API_KEY` (optional, server-side only): enables live LLM calls for ticket classification, summarization, and reply drafting.
-   - If omitted, the backend automatically uses a clearly labelled **Local Fallback** so every AI workflow can be tested out-of-the-box without an API key.
+   - `GROQ_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_API_KEY` (optional, server-side only): enables live LLM calls for ticket classification, summarization, and reply drafting.
+   - `RESEND_API_KEY` (optional, server-side only): enables live email delivery via Resend for ticket creation, status changes, and public agent replies.
+   - If omitted, the backend automatically uses a clearly labelled **Local Fallback** for AI and logs email notifications in the Agent Dashboard outbox so every workflow can be tested out-of-the-box.
 
 3. **Database setup & seed (automatic on first start, or run manually):**
    ```bash
@@ -47,7 +48,8 @@ An end-to-end, AI-powered customer support ticketing platform with role-based ac
 
 6. **Run automated tests:**
    ```bash
-   npm test
+   npm test          # 11 API/security integration tests + 6 UI component tests
+   npm run test:e2e  # 9 live Chrome E2E tests (requires `npm run dev` running)
    ```
 
 ## Synthetic Demo Accounts
@@ -65,10 +67,11 @@ An end-to-end, AI-powered customer support ticketing platform with role-based ac
 
 - `server/db.js` — SQLite connection and schema initialization (`users`, `sessions`, `tickets`, `comments`, `ticket_history`, `notifications`).
 - `server/security.js` — Password hashing (`scrypt`), session management, `requireAuth`, `requireRole`, `csrfGuard`, `validate` (Zod), and centralized `errorHandler`.
-- `server/ai.js` — Server-side AI service (`suggestClassification`, `summarizeTicket`, `suggestReply`) with Gemini/OpenAI support, 15s timeout, and deterministic fallback.
-- `server/app.js` — Express routes enforcing strict RBAC and server-side stripping of internal notes for customer requests.
-- `client/src/components/ui.jsx` — Reusable functional UI primitives (`Badge`, `Button`, `Card`, `Alert`, `SelectField`, `EmptyState`, `ErrorBoundary`).
-- `client/src/components/` — Feature views (`AuthView`, `TicketList`, `TicketDetail`, `TicketFormModal`, `DashboardView`).
+- `server/ai.js` — Server-side AI service (`suggestClassification`, `summarizeTicket`, `suggestReply`) with Groq/Gemini/OpenAI support, 15s timeout, and deterministic fallback.
+- `server/notifications.js` — Persists ticket event notifications in SQLite and sends live emails via Resend when `RESEND_API_KEY` is configured.
+- `server/app.js` — Express routes enforcing strict RBAC, nested sub-tasks (`parent_id`), and server-side stripping of internal notes for customer requests.
+- `client/src/components/ui.jsx` — Reusable functional UI primitives (`Badge`, `Button`, `Card`, `Alert`, `SelectField`, `EmptyState`, native `<dialog>` `ModalDialog`, `ErrorBoundary`).
+- `client/src/components/` — Notion/Jira-style workspace (`AuthView`, `TicketList` with Priority/Status/Assignee Kanban boards, Pointer Events drag-and-drop & avatar filter pills, `TicketDetail` with nested sub-task breadcrumb navigation, `TicketFormModal`, `DashboardView`).
 
 ## Security Measures
 
@@ -81,7 +84,7 @@ An end-to-end, AI-powered customer support ticketing platform with role-based ac
 ## Known Limitations & Assumptions
 
 - **Email Notifications:** Important ticket events (`ticket_created`, `status_changed`, `agent_reply`) are always logged in the `notifications` table (visible in the Agent Dashboard) and automatically sent via **Resend** when `RESEND_API_KEY` is configured in `.env`.
-- **AI Fallback:** Without `GEMINI_API_KEY` or `OPENAI_API_KEY` in `.env`, AI endpoints return deterministic heuristic suggestions clearly labelled as `Local Fallback`.
+- **AI Fallback:** Without `GROQ_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_API_KEY` in `.env`, AI endpoints return deterministic heuristic suggestions clearly labelled as `Local Fallback`.
 - **Single-Node SQLite:** Suitable for local/single-instance deployment; for multi-instance production, migrate `server/db.js` to PostgreSQL.
 
 ## AI Tools Used

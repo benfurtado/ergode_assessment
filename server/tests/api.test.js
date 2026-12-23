@@ -6,6 +6,7 @@ process.env.DB_PATH = ':memory:';
 process.env.GROQ_API_KEY = '';
 process.env.GEMINI_API_KEY = '';
 process.env.OPENAI_API_KEY = '';
+process.env.RESEND_API_KEY = '';
 
 const { getDb, closeDb } = await import('../db.js');
 const { seedDatabase } = await import('../seed.js');
